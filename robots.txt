@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /config/
+Disallow: /includes/
+Disallow: /vendor/
+
+Sitemap: http://localhost/dsparrot/sitemap.php
+Sitemap: http://localhost/dsparrot/news-sitemap.php

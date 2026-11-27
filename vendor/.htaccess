@@ -1,0 +1,2 @@
+# Block direct web access to private application files
+Require all denied

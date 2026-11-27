@@ -1,0 +1,13 @@
+# Disable directory listing and CGI execution
+Options -Indexes -ExecCGI
+
+# Block access to executable and server-side script files
+<FilesMatch "(?i)\.(php|phtml|phar|php[0-9]*|cgi|pl|py|sh)$">
+    Require all denied
+    SetHandler none
+</FilesMatch>
+
+# Prevent browsers from interpreting uploaded files as another content type
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

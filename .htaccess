@@ -1,0 +1,87 @@
+
+# ==========================================
+# DSPARROT MAIN APACHE CONFIGURATION
+# ==========================================
+
+Options -Indexes
+
+# ------------------------------------------
+# 1. PROTECT SENSITIVE FILES
+# ------------------------------------------
+
+<FilesMatch "(?i)^(\.env(\..*)?|\.htaccess|\.htpasswd|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml(\.dist)?|error_log|web\.config)$">
+    Require all denied
+</FilesMatch>
+
+# Prevent access to database dumps, backups,
+# logs and configuration/source files.
+
+<FilesMatch "(?i)\.(sql|bak|backup|old|orig|save|log|ini|conf|dist|sh|inc|swp|swo)$">
+    Require all denied
+</FilesMatch>
+
+# ------------------------------------------
+# 2. REWRITE AND SECURITY RULES
+# ------------------------------------------
+
+<IfModule mod_rewrite.c>
+
+    RewriteEngine On
+
+    # --------------------------------------
+    # Block private directories and
+    # version-control metadata
+    # --------------------------------------
+
+    RewriteRule "(^|/)(\.git|\.svn|\.hg|node_modules|tests?)(/|$)" - [F,L,NC]
+
+    RewriteRule "^(config|includes|vendor)/" - [F,L,NC]
+
+    # --------------------------------------
+    # 3. REDIRECT index.php TO HOMEPAGE
+    # Only GET and HEAD requests
+    # --------------------------------------
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+index\.php(?:[?\s]) [NC]
+    RewriteRule ^index\.php$ ./ [R=301,L]
+
+    # --------------------------------------
+    # 4. REMOVE .php FROM VISIBLE URLS
+    # Only GET and HEAD requests
+    # --------------------------------------
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+(.+?)\.php(?:[?\s]) [NC]
+    RewriteRule ^(.+)\.php$ $1 [R=301,L,NE]
+
+    # --------------------------------------
+    # 5. INTERNALLY LOAD PHP FILES
+    # --------------------------------------
+
+    # Do not rewrite existing files or directories.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Only rewrite if the matching PHP file exists.
+    RewriteCond %{REQUEST_FILENAME}.php -f
+
+    RewriteRule ^(.+)$ $1.php [END]
+
+</IfModule>
+
+# ------------------------------------------
+# 6. SECURITY HEADERS
+# ------------------------------------------
+
+<IfModule mod_headers.c>
+
+    Header always set X-Content-Type-Options "nosniff"
+
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+</IfModule>
